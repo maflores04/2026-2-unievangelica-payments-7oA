@@ -6,56 +6,176 @@ from app.pagamentos import (
     processar_reembolso
 )
 
-def test_calcular_desconto():
+def test_calcular_desconto_basico():
+
     # Arrange
     valor = 100
-    percentual = 10
-    
+    taxa = 10
+
     # Act
-    resultado = calcular_desconto(valor, percentual)
-    
+    resultado = calcular_desconto(valor, taxa)
+
     # Assert
     assert resultado == 90
 
-def test_aplicar_juros_atraso():
-    # Arrange
-    valor_pago = 100
-    dias_atraso = 5
-    dias_ok = 0
-    
-    # Act
-    resultado_com_atraso = aplicar_juros_atraso(valor_pago, dias_atraso)
-    resultado_sem_atraso = aplicar_juros_atraso(valor_pago, dias_ok)
-    
-    # Assert
-    # TODO: Corrigir o erro matemático abaixo (Juros simples de 1% ao dia)
-    # 100 + (100 * 0.01 * 5) deveria ser 105.0, não 150.0
-    assert resultado_com_atraso == 150.0   # BUG INTENCIONAL
-    assert resultado_sem_atraso == 100.0
 
-def test_validar_metodo_pagamento():
-    """
-    MISSÃO: Implementar testes para validar_metodo_pagamento.
-    Use a estrutura AAA (Arrange, Act, Assert).
-    Dica: Teste pelo menos um método aceito (ex: 'pix') e um rejeitado (ex: 'cheque').
-    """
-    # Arrange
-    
-    # Act
-    
-    # Assert
-    pass
+def test_calcular_desconto_zero():
 
-def test_processar_reembolso():
-    """
-    MISSÃO: Implementar testes para processar_reembolso.
-    Use a estrutura AAA (Arrange, Act, Assert).
-    Dica: Teste o cenário de reembolso válido e o cenário de erro (-1).
-    BÔNUS: Teste o valor limite (reembolso == valor_pago).
-    """
     # Arrange
-    
+    valor = 100
+    taxa = 0
+
     # Act
-    
+    resultado = calcular_desconto(valor, taxa)
+
     # Assert
-    pass
+    assert resultado == 100
+
+
+def test_aplicar_juros_atraso_corrigido():
+
+    # Arrange
+    valor = 100
+    dias = 5
+
+    # Act
+    resultado = aplicar_juros_atraso(valor, dias)
+
+    # Assert
+    assert resultado == 105
+
+
+def test_aplicar_juros_sem_atraso():
+
+    # Arrange
+    valor = 200
+    dias = 0
+
+    # Act
+    resultado = aplicar_juros_atraso(valor, dias)
+
+    # Assert
+    assert resultado == 200
+
+
+def test_reembolso_valor_exato():
+
+    # Arrange
+    valor_pago = 200
+    valor_reembolso = 200
+
+    # Act
+    resultado = processar_reembolso(valor_pago, valor_reembolso)
+
+    # Assert
+    assert resultado == 0
+
+
+def test_reembolso_ultrapassa_limite():
+
+    # Arrange
+    valor_pago = 200
+    valor_reembolso = 201
+
+    # Act
+    resultado = processar_reembolso(valor_pago, valor_reembolso)
+
+    # Assert
+    assert resultado == -1
+
+
+def test_reembolso_parcial():
+
+    # Arrange
+    valor_pago = 200
+    valor_reembolso = 50
+
+    # Act
+    resultado = processar_reembolso(valor_pago, valor_reembolso)
+
+    # Assert
+    assert resultado == 150
+
+
+def test_metodo_pagamento_pix():
+
+    # Arrange
+    metodo = "pix"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is True
+
+
+def test_metodo_pagamento_cartao_credito():
+
+    # Arrange
+    metodo = "cartao_credito"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is True
+
+
+def test_metodo_pagamento_cartao_debito():
+
+    # Arrange
+    metodo = "cartao_debito"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is True
+
+
+def test_metodo_pagamento_boleto():
+
+    # Arrange
+    metodo = "boleto"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is True
+
+
+def test_metodo_pagamento_invalido():
+
+    # Arrange
+    metodo = "bitcoin"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is False
+
+
+def test_metodo_pagamento_vazio():
+
+    # Arrange
+    metodo = ""
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is False
+
+
+def test_metodo_pagamento_case_insensitive():
+
+    # Arrange
+    metodo = "PIX"
+
+    # Act
+    resultado = validar_metodo_pagamento(metodo)
+
+    # Assert
+    assert resultado is True
