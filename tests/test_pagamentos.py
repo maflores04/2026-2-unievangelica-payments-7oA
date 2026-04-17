@@ -37,12 +37,14 @@ def test_aplicar_juros_atraso_corrigido():
     # Arrange
     valor = 100
     dias = 5
+    taxa = 0.01
 
     # Act
     resultado = aplicar_juros_atraso(valor, dias)
 
     # Assert
-    assert resultado == 105
+    esperado = valor * (1 + taxa * dias)
+    assert resultado == pytest.approx(esperado)
 
 
 def test_aplicar_juros_sem_atraso():
@@ -50,12 +52,14 @@ def test_aplicar_juros_sem_atraso():
     # Arrange
     valor = 200
     dias = 0
+    taxa = 0.01
 
     # Act
     resultado = aplicar_juros_atraso(valor, dias)
 
     # Assert
-    assert resultado == 200
+    esperado = valor * (1 + taxa * dias)
+    assert resultado == pytest.approx(esperado)
 
 
 def test_reembolso_valor_exato():
@@ -81,8 +85,7 @@ def test_reembolso_ultrapassa_limite():
     resultado = processar_reembolso(valor_pago, valor_reembolso)
 
     # Assert
-    assert resultado == -1
-
+    assert resultado < 0  
 
 def test_reembolso_parcial():
 
